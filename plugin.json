@@ -1,0 +1,21 @@
+{
+  "name": "Nimo RGB",
+  "author": "Andrew <fewtarius@steamfork.org>",
+  "flags": [
+    "debug"
+  ],
+  "api_version": 1,
+  "version": "0.1.0",
+  "publish": {
+    "tags": [
+      "rgb",
+      "lighting",
+      "nimo",
+      "xuanpai",
+      "metamech",
+      "emdoor"
+    ],
+    "description": "RGB keyboard and chassis lighting control for Nimo Axis N161. Uses the emdoor-wmi kernel driver.",
+    "image": "https://raw.githubusercontent.com/fewtarius/nimo-rgb/main/assets/logo.png"
+  }
+}
