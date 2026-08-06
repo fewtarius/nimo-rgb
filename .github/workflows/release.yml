@@ -59,6 +59,17 @@ jobs:
         run: |
           $(pwd)/cli/decky plugin build $(pwd)
 
+          # Rename the CLI output to match the package name (the CLI uses
+          # plugin.json's `name` field which can contain spaces). Keeping
+          # the on-disk name hyphenated and lowercased lets the install
+          # script and the release asset use a single, predictable name.
+          if [ -f "out/Nimo RGB.zip" ]; then
+            mv "out/Nimo RGB.zip" "out/nimo-rgb.zip"
+          fi
+          if [ -d "out/Nimo RGB" ]; then
+            mv "out/Nimo RGB" "out/nimo-rgb"
+          fi
+
           # Decky CLI may flatten dist/ contents to the plugin root for
           # compatibility with older Decky Loader versions. Decky Loader
           # v3+ expects the frontend at dist/index.js. Recreate dist/ if
