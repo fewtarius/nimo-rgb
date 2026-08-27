@@ -1,6 +1,6 @@
 {
   "name": "nimo-rgb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "RGB keyboard and chassis lighting control for Nimo Axis N161 laptops via the emdoor-wmi kernel driver",
   "type": "module",
   "scripts": {
