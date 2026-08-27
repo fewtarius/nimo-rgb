@@ -94,6 +94,15 @@ Every color change, on/off toggle, and mode switch is written to
 this file on startup and applies it before the user sees the panel,
 so the device comes up exactly as it was when the plugin last ran.
 
+On a fresh boot with no saved state (first install, or after the
+state file is deleted), the plugin forces the firmware into
+**Static** mode by writing `always` to the `emdoor:rgb:mode` sysfs
+attribute. This is necessary because the EC defaults to an ambient
+animation mode on power-up, and per-zone `multi_intensity` writes are
+silently ignored until the firmware is switched out of that mode.
+Once any color or mode is set, the state file exists and is replayed
+on every subsequent startup.
+
 ### Diagnostics
 
 - `force_load=1` module parameter bypasses the kernel driver's DMI
@@ -252,10 +261,12 @@ below, and only needs to happen once per device.
    ```
 
 2. Open the Decky Loader overlay and select **Nimo RGB**. The panel
-   should show six zones and a Mode dropdown.
+   should show six zones and a Mode dropdown set to **Static**.
 
 3. Pick a color on any zone. The change should appear on the keyboard
-   or chassis within a few hundred milliseconds.
+   or chassis within a few hundred milliseconds. If nothing happens,
+   confirm the Mode dropdown still reads **Static** - switching to any
+   other mode hands control to the firmware.
 
 4. Tail the kernel log to confirm the probe path:
    ```bash
@@ -405,6 +416,13 @@ sudo systemctl restart plugin_loader
 **Color changes don't appear:**
 - Check that the lighting mode is **Static**. Other modes
   hand control to the firmware
+- On a fresh boot with no saved state, the EC firmware defaults to an
+  ambient animation mode that ignores per-zone writes. The plugin
+  forces **Static** mode automatically on first startup, but if the
+  mode attribute is not writable (missing udev rules, `emdoor-wmi` v0.2)
+  the write fails silently and the EC stays in firmware mode. Switch
+  to **Static** manually from the Mode dropdown, or upgrade to
+  `emdoor-wmi` v0.3+
 - Check the kernel log for EC write failures
 - Verify sysfs is writable:
   ```bash

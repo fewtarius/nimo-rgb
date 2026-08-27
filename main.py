@@ -48,11 +48,24 @@ class Plugin:
         # This restores colors + on/off + mode so the plugin doesn't start
         # blank after a Steam restart or rmmod/insmod.
         restored = self.device.load_state()
+        if not restored:
+            # No saved state to restore. On a fresh boot the EC firmware
+            # defaults to an ambient/automatic animation mode that ignores
+            # per-zone sysfs writes (the kernel module's in-memory mode
+            # defaults to "always" but the EC hardware is not actually in
+            # static mode until we push it via the mode attribute). Force
+            # "always" (static per-zone) so the picker takes effect right
+            # away instead of silently doing nothing.
+            if not self.device.set_mode("always"):
+                decky.logger.warning(
+                    "nimo-rgb: failed to switch firmware to 'always' mode "
+                    "on startup; per-zone writes may be ignored by the EC"
+                )
         self.device.refresh()
         decky.logger.info(
             f"nimo-rgb bound to {sum(1 for z in self.device.zones.values() if z.exists)} "
             f"zones (mode={self.device.current_mode}"
-            f"{', restored saved state' if restored else ''})"
+            f"{', restored saved state' if restored else ', forced always mode on fresh boot'})"
         )
 
     async def _unload(self):
